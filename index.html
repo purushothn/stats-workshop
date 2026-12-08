@@ -223,111 +223,111 @@ text(bp, group_means + 1, labels = cld[names(group_means)], cex = 1.5)
 </code></pre></div>
 
 <h2>Exercise</h2>
-<p>Download <code>exercise_data.xlsx</code> and <code>exercise.R</code> and upload both to your project. The data come from a class survey about music, sleep and school performance. Follow the tasks in the script, using Parts 3 to 5 as your guide.</p>
+<p>Download <code>exercise_data.xlsx</code> and <code>exercise.R</code> and upload both to your project. The data come from a simulated medicine trial, so they are not real patients. Follow the tasks in the script, using Parts 3 to 5 as your guide.</p>
 <table>
 <tr><th>Sheet</th><th>Columns</th><th>Question</th></tr>
-<tr><td>ttest</td><td>student_id, music (Silence or Music), reaction_ms</td><td>Does music change reaction time?</td></tr>
-<tr><td>anova</td><td>student_id, sleep_group (Under 6 hours, 6 to 8 hours, Over 8 hours), test_score</td><td>Does sleep change test scores?</td></tr>
+<tr><td>ttest</td><td>patient_id, group (Placebo or Medicine), systolic_bp (mmHg)</td><td>Does the medicine change blood pressure?</td></tr>
+<tr><td>anova</td><td>patient_id, dose (Placebo, Low dose, High dose), cholesterol_drop (mg/dL)</td><td>Does the dose change the drop in cholesterol?</td></tr>
 </table>
-<div class="code"><button class="copy" type="button">Copy</button><pre><code># EXERCISE: Music, sleep, and school performance
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># EXERCISE: A medicine trial (simulated data)
 # Data file: exercise_data.xlsx
-#   sheet &quot;ttest&quot;: music (Silence or Music), reaction_ms (reaction time in milliseconds)
-#   sheet &quot;anova&quot;: sleep_group (3 groups), test_score (0 to 100)
-# Lower reaction time means a faster response.
+#   sheet &quot;ttest&quot;: group (Placebo or Medicine), systolic_bp (systolic blood pressure, mmHg)
+#   sheet &quot;anova&quot;: dose (Placebo, Low dose or High dose), cholesterol_drop (drop in cholesterol, mg/dL)
+# A placebo is a pill with no active medicine. These are simulated data, not real patients.
+# Lower blood pressure is better. A bigger cholesterol drop is better.
 
 library(readxl)
 library(multcompView)
 
 # Task 1. Read both sheets and look at the first rows
-music_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;ttest&quot;)
-sleep_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;anova&quot;)
-head(music_data)
-head(sleep_data)
+bp_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;ttest&quot;)
+chol_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;anova&quot;)
+head(bp_data)
+head(chol_data)
 
 # Task 2. Descriptive statistics
-# a) Find the mean, median and sd of reaction_ms for all students.
-# b) Find the mean and sd of reaction_ms for each music group (use tapply).
-# c) Make a boxplot of reaction_ms by music.
+# a) Find the mean, median and sd of systolic_bp for all patients.
+# b) Find the mean and sd of systolic_bp for each group (use tapply).
+# c) Make a boxplot of systolic_bp by group.
 
 
 # Task 3. t-test
-# Does music change reaction time? Run t.test and write your conclusion
+# Does the medicine change blood pressure? Run t.test and write your conclusion
 # in a comment. Include the p-value.
 
 
 # Task 4. One-way ANOVA
-# Does the amount of sleep change test scores?
-# a) Make the sleep_group column a factor with levels in this order:
-#    &quot;Under 6 hours&quot;, &quot;6 to 8 hours&quot;, &quot;Over 8 hours&quot;
-# b) Make a boxplot of test_score by sleep_group.
+# Does the dose change the drop in cholesterol?
+# a) Make the dose column a factor with levels in this order:
+#    &quot;Placebo&quot;, &quot;Low dose&quot;, &quot;High dose&quot;
+# b) Make a boxplot of cholesterol_drop by dose.
 # c) Fit the model with aov() and print summary().
 # d) Run TukeyHSD() and find the compact letters with multcompLetters4().
 # e) Make a bar plot of the group means with the letters on top.
 
 
-# Bonus. Make a histogram of test_score. Is the shape roughly symmetric?
+# Bonus. Make a histogram of systolic_bp. Is the shape roughly symmetric?
 </code></pre></div>
 <details>
 <summary>Show solutions (try the tasks first)</summary>
-<div class="code"><button class="copy" type="button">Copy</button><pre><code># EXERCISE SOLUTIONS: Music, sleep, and school performance
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># EXERCISE SOLUTIONS: A medicine trial (simulated data)
 
 library(readxl)
 library(multcompView)
 
 # Task 1
-music_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;ttest&quot;)
-sleep_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;anova&quot;)
-head(music_data)
-head(sleep_data)
+bp_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;ttest&quot;)
+chol_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;anova&quot;)
+head(bp_data)
+head(chol_data)
 
 # Task 2
-mean(music_data$reaction_ms)
-median(music_data$reaction_ms)
-sd(music_data$reaction_ms)
+mean(bp_data$systolic_bp)
+median(bp_data$systolic_bp)
+sd(bp_data$systolic_bp)
 
-music_data$music &lt;- factor(music_data$music, levels = c(&quot;Silence&quot;, &quot;Music&quot;))
-tapply(music_data$reaction_ms, music_data$music, mean)
-tapply(music_data$reaction_ms, music_data$music, sd)
+bp_data$group &lt;- factor(bp_data$group, levels = c(&quot;Placebo&quot;, &quot;Medicine&quot;))
+tapply(bp_data$systolic_bp, bp_data$group, mean)
+tapply(bp_data$systolic_bp, bp_data$group, sd)
 
-boxplot(reaction_ms ~ music, data = music_data,
-        xlab = &quot;Condition&quot;, ylab = &quot;Reaction time (ms)&quot;,
-        main = &quot;Reaction time by condition&quot;,
+boxplot(systolic_bp ~ group, data = bp_data,
+        xlab = &quot;Group&quot;, ylab = &quot;Systolic blood pressure (mmHg)&quot;,
+        main = &quot;Blood pressure by group&quot;,
         col = c(&quot;lightblue&quot;, &quot;orange&quot;))
 
 # Task 3
-music_test &lt;- t.test(reaction_ms ~ music, data = music_data)
-music_test
-# Students reacted more slowly with music than in silence (p is about 0.009,
-# which is below 0.05), so the difference is significant.
+bp_test &lt;- t.test(systolic_bp ~ group, data = bp_data)
+bp_test
+# Patients who took the medicine had lower blood pressure than patients who took
+# the placebo (p is about 0.001, which is below 0.05), so the difference is significant.
 
 # Task 4
-sleep_data$sleep_group &lt;- factor(sleep_data$sleep_group,
-                                 levels = c(&quot;Under 6 hours&quot;, &quot;6 to 8 hours&quot;, &quot;Over 8 hours&quot;))
+chol_data$dose &lt;- factor(chol_data$dose, levels = c(&quot;Placebo&quot;, &quot;Low dose&quot;, &quot;High dose&quot;))
 
-boxplot(test_score ~ sleep_group, data = sleep_data,
-        xlab = &quot;Sleep&quot;, ylab = &quot;Test score&quot;,
-        main = &quot;Test score by sleep group&quot;,
+boxplot(cholesterol_drop ~ dose, data = chol_data,
+        xlab = &quot;Dose&quot;, ylab = &quot;Drop in cholesterol (mg/dL)&quot;,
+        main = &quot;Cholesterol drop by dose&quot;,
         col = c(&quot;grey70&quot;, &quot;lightgreen&quot;, &quot;gold&quot;))
 
-sleep_model &lt;- aov(test_score ~ sleep_group, data = sleep_data)
-summary(sleep_model)
+chol_model &lt;- aov(cholesterol_drop ~ dose, data = chol_data)
+summary(chol_model)
 
-sleep_tukey &lt;- TukeyHSD(sleep_model)
-sleep_tukey
+chol_tukey &lt;- TukeyHSD(chol_model)
+chol_tukey
 
-sleep_cld &lt;- multcompLetters4(sleep_model, sleep_tukey)$sleep_group$Letters
-sleep_cld
+chol_cld &lt;- multcompLetters4(chol_model, chol_tukey)$dose$Letters
+chol_cld
 
-sleep_means &lt;- tapply(sleep_data$test_score, sleep_data$sleep_group, mean)
-bp &lt;- barplot(sleep_means, ylim = c(0, 100),
-              xlab = &quot;Sleep&quot;, ylab = &quot;Mean test score&quot;,
+chol_means &lt;- tapply(chol_data$cholesterol_drop, chol_data$dose, mean)
+bp &lt;- barplot(chol_means, ylim = c(0, max(chol_means) + 8),
+              xlab = &quot;Dose&quot;, ylab = &quot;Mean drop in cholesterol (mg/dL)&quot;,
               col = &quot;lightgreen&quot;)
-text(bp, sleep_means + 4, labels = sleep_cld[names(sleep_means)], cex = 1.5)
-# Over 8 hours and 6 to 8 hours share the letter &quot;a&quot;, so they are not different.
-# Under 6 hours has a different letter, so it scored lower than both.
+text(bp, chol_means + 2, labels = chol_cld[names(chol_means)], cex = 1.5)
+# All three doses have different letters, so each dose differs from the others.
+# The high dose has the letter a because it has the highest mean drop.
 
 # Bonus
-hist(sleep_data$test_score, main = &quot;Test scores&quot;, xlab = &quot;Score&quot;, col = &quot;lightblue&quot;)
+hist(bp_data$systolic_bp, main = &quot;Systolic blood pressure&quot;, xlab = &quot;mmHg&quot;, col = &quot;lightblue&quot;)
 </code></pre></div>
 </details>
 
