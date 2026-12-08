@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistical Analysis Workshop: Getting Started with R</title>
+<style>
+  :root { --ink:#1f2933; --muted:#52606d; --line:#d9e2ec; --bg:#ffffff; --soft:#f5f7fa; --accent:#1d5fa8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 1.9rem; line-height:1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 44px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+  p { margin: 10px 0; }
+  .lead { color: var(--muted); font-size: 1.05rem; }
+  a { color: var(--accent); }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  table { border-collapse: collapse; width:100%; margin: 12px 0; font-size: .95rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align:left; vertical-align: top; }
+  th { background: var(--soft); }
+  .code { position: relative; margin: 14px 0; }
+  .code pre { margin:0; background:#f1f4f8; border:1px solid var(--line); border-radius:6px; padding:14px 14px; overflow-x:auto; font-size:.86rem; line-height:1.5; }
+  .code code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .copy { position:absolute; top:8px; right:8px; border:1px solid var(--line); background:#fff; border-radius:5px; font-size:.78rem; padding:3px 9px; cursor:pointer; color:var(--ink); }
+  .copy:hover { background: var(--soft); }
+  .downloads a { display:inline-block; margin: 4px 10px 4px 0; padding: 8px 14px; border:1px solid var(--accent); border-radius:6px; text-decoration:none; font-weight:600; }
+  .downloads a:hover { background: var(--accent); color:#fff; }
+  .note { background: var(--soft); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  details { margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  footer { margin-top: 48px; color: var(--muted); font-size: .9rem; }
+  @media print { .copy { display:none; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Statistical Analysis Workshop: Getting Started with R</h1>
+<p class="lead">A one-hour hands-on session for high school students. No experience with R is needed. We use the free Posit Cloud website, so everything runs in a web browser, including on a Chromebook.</p>
+
+<h2>What you will do</h2>
+<p>You will learn the basics of R, then analyze plant growth data from an Excel file. You will calculate descriptive statistics, compare two groups with a t-test, and compare three groups with a one-way ANOVA. Then you will repeat the steps on a new data set.</p>
+
+<table>
+<tr><th style="width:90px">Minutes</th><th>Activity</th></tr>
+<tr><td>0 to 5</td><td>Open the Posit Cloud project and load the packages</td></tr>
+<tr><td>5 to 15</td><td>R basics: objects, vectors, functions</td></tr>
+<tr><td>15 to 20</td><td>Read the Excel data</td></tr>
+<tr><td>20 to 30</td><td>Descriptive statistics and plots</td></tr>
+<tr><td>30 to 38</td><td>Two-sample t-test</td></tr>
+<tr><td>38 to 48</td><td>One-way ANOVA and Tukey letters</td></tr>
+<tr><td>48 to 60</td><td>Exercise on new data</td></tr>
+</table>
+
+<h2>Before the session</h2>
+<ol>
+<li>Go to <a href="https://posit.cloud" target="_blank" rel="noopener">posit.cloud</a> and choose Sign Up, then pick the Cloud Free plan. You can sign up with a Google account or an email address.</li>
+<li>Open the project link your instructor gives you. You will see the words TEMPORARY COPY near the top. Click <b>Save a Permanent Copy</b> so your work is kept.</li>
+<li>Wait for RStudio to load. You should see four panels: Source (top left), Console (bottom left), Environment (top right), and Files, Plots and Help (bottom right).</li>
+<li>Open the file <code>workshop.R</code> from the Files panel.</li>
+</ol>
+<p>To run code, click on a line in the script and press <b>Ctrl + Enter</b>. The result appears in the Console below. You can also copy the code on this page and paste it into the script.</p>
+<div class="note">If you do not have the project link, create your own: choose New Project, then New RStudio Project. Download the files in the Downloads section below, then upload them with the Upload button in the Files panel.</div>
+
+<h2>Part 0. Load the packages</h2>
+<p>Packages add extra tools to R. We need <code>readxl</code> to read Excel files and <code>multcompView</code> to create the letters used to show which groups differ.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># Run these lines once at the start.
+# The install line can take about a minute. Skip it if your instructor says
+# the packages are already installed in your project.
+install.packages(c(&quot;readxl&quot;, &quot;multcompView&quot;))
+
+# Load the packages every time you start a new session
+library(readxl)
+library(multcompView)
+</code></pre></div>
+
+<h2>Part 1. R basics</h2>
+<p>Type or run each line and look at the result in the Console. Change the numbers and run it again.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># R works like a very powerful calculator
+5 + 3
+20 / 4
+2 ^ 3
+sqrt(81)
+
+# Store a value in an object using the arrow &lt;-
+age &lt;- 16
+age
+
+# A vector holds several values. c() means &quot;combine&quot;.
+heights &lt;- c(150, 162, 158, 171, 165)
+heights
+
+# Functions do something with your data
+mean(heights)
+median(heights)
+length(heights)
+max(heights)
+
+# You can do math on a whole vector at once
+heights / 100
+
+# Text goes inside quotes
+my_name &lt;- &quot;Sam&quot;
+my_name
+
+# Ask R for help on any function
+?mean
+</code></pre></div>
+
+<h2>Part 2. Load the Excel data</h2>
+<p>The file <code>example_data.xlsx</code> has two sheets. Each row is one bean plant.</p>
+<table>
+<tr><th>Sheet</th><th>Columns</th><th>Used for</th></tr>
+<tr><td>ttest</td><td>plant_id, treatment (Water or Fertilizer), height_cm</td><td>t-test</td></tr>
+<tr><td>anova</td><td>plant_id, light (Shade, Partial or Full), height_cm</td><td>one-way ANOVA</td></tr>
+</table>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># See which files are in your project
+list.files()
+
+# Read the two sheets of the example Excel file
+plants_t &lt;- read_excel(&quot;example_data.xlsx&quot;, sheet = &quot;ttest&quot;)
+plants_a &lt;- read_excel(&quot;example_data.xlsx&quot;, sheet = &quot;anova&quot;)
+
+# Look at the data
+head(plants_t)
+str(plants_t)
+nrow(plants_t)
+View(plants_t)
+</code></pre></div>
+<p>If the Excel file is not in your project, run this line to download it, then run the code above again.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>download.file("https://USERNAME.github.io/REPO/data/example_data.xlsx", "example_data.xlsx", mode = "wb")</code></pre></div>
+
+<h2>Part 3. Descriptive statistics</h2>
+<p>Descriptive statistics summarize a data set. The mean is the average, the median is the middle value, and the standard deviation (sd) tells you how spread out the values are.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># Pick one column of a data table with the $ sign
+plant_heights &lt;- plants_t$height_cm
+plant_heights
+
+# Descriptive statistics for all 30 plants
+mean(plant_heights)
+median(plant_heights)
+sd(plant_heights)
+min(plant_heights)
+max(plant_heights)
+summary(plant_heights)
+
+# A histogram shows the shape of the data
+hist(plant_heights, main = &quot;Plant heights&quot;, xlab = &quot;Height (cm)&quot;, col = &quot;lightblue&quot;)
+
+# Put Water first, then describe each treatment group
+plants_t$treatment &lt;- factor(plants_t$treatment, levels = c(&quot;Water&quot;, &quot;Fertilizer&quot;))
+
+tapply(plants_t$height_cm, plants_t$treatment, mean)
+tapply(plants_t$height_cm, plants_t$treatment, sd)
+tapply(plants_t$height_cm, plants_t$treatment, length)
+
+# A boxplot compares groups
+boxplot(height_cm ~ treatment, data = plants_t,
+        xlab = &quot;Treatment&quot;, ylab = &quot;Height (cm)&quot;,
+        main = &quot;Plant height by treatment&quot;,
+        col = c(&quot;lightblue&quot;, &quot;lightgreen&quot;))
+</code></pre></div>
+
+<h2>Part 4. Two-sample t-test</h2>
+<p>A t-test asks whether the means of two groups are different. The p-value is the chance of seeing a difference this large if the groups were really the same. A small p-value (below 0.05) is evidence that the groups are different.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># Question: do plants given fertilizer grow taller than plants given only water?
+# Null hypothesis: the two group means are equal.
+
+result &lt;- t.test(height_cm ~ treatment, data = plants_t)
+result
+
+# Pull out the pieces you want to report
+result$p.value
+result$estimate
+
+# Decision rule: if p is smaller than 0.05, the group means are
+# significantly different. Write your conclusion in a sentence:
+# &quot;Plants given fertilizer were taller than plants given water (p &lt; 0.05).&quot;
+</code></pre></div>
+
+<h2>Part 5. One-way ANOVA</h2>
+<p>ANOVA compares the means of three or more groups. If the ANOVA p-value is below 0.05, at least one group is different. Tukey's test then compares each pair. We show the result with letters: groups that share a letter are not significantly different, and the group with the highest mean gets the letter a.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># Question: does the amount of light change plant height?
+# There are three groups, so we use a one-way ANOVA.
+
+plants_a$light &lt;- factor(plants_a$light, levels = c(&quot;Shade&quot;, &quot;Partial&quot;, &quot;Full&quot;))
+
+boxplot(height_cm ~ light, data = plants_a,
+        xlab = &quot;Light&quot;, ylab = &quot;Height (cm)&quot;,
+        main = &quot;Plant height by light level&quot;,
+        col = c(&quot;grey70&quot;, &quot;lightgreen&quot;, &quot;gold&quot;))
+
+# Fit the model and read the ANOVA table
+model &lt;- aov(height_cm ~ light, data = plants_a)
+summary(model)
+
+# ANOVA only tells us that at least one group is different.
+# Tukey&#x27;s test shows which pairs of groups are different.
+tukey &lt;- TukeyHSD(model)
+tukey
+
+# Compact letters: groups that share a letter are NOT significantly different.
+# The letter &quot;a&quot; goes to the group with the highest mean.
+cld &lt;- multcompLetters4(model, tukey)$light$Letters
+cld
+
+# Summary table with means and letters
+group_means &lt;- tapply(plants_a$height_cm, plants_a$light, mean)
+summary_table &lt;- data.frame(
+  light = names(group_means),
+  mean_height = round(as.numeric(group_means), 1),
+  group = cld[names(group_means)]
+)
+rownames(summary_table) &lt;- NULL
+summary_table
+
+# Bar plot of the means with the letters on top
+bp &lt;- barplot(group_means, ylim = c(0, max(group_means) + 5),
+              xlab = &quot;Light&quot;, ylab = &quot;Mean height (cm)&quot;,
+              col = &quot;lightgreen&quot;)
+text(bp, group_means + 1, labels = cld[names(group_means)], cex = 1.5)
+</code></pre></div>
+
+<h2>Exercise</h2>
+<p>Download <code>exercise_data.xlsx</code> and <code>exercise.R</code> and upload both to your project. The data come from a class survey about music, sleep and school performance. Follow the tasks in the script, using Parts 3 to 5 as your guide.</p>
+<table>
+<tr><th>Sheet</th><th>Columns</th><th>Question</th></tr>
+<tr><td>ttest</td><td>student_id, music (Silence or Music), reaction_ms</td><td>Does music change reaction time?</td></tr>
+<tr><td>anova</td><td>student_id, sleep_group (Under 6 hours, 6 to 8 hours, Over 8 hours), test_score</td><td>Does sleep change test scores?</td></tr>
+</table>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># EXERCISE: Music, sleep, and school performance
+# Data file: exercise_data.xlsx
+#   sheet &quot;ttest&quot;: music (Silence or Music), reaction_ms (reaction time in milliseconds)
+#   sheet &quot;anova&quot;: sleep_group (3 groups), test_score (0 to 100)
+# Lower reaction time means a faster response.
+
+library(readxl)
+library(multcompView)
+
+# Task 1. Read both sheets and look at the first rows
+music_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;ttest&quot;)
+sleep_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;anova&quot;)
+head(music_data)
+head(sleep_data)
+
+# Task 2. Descriptive statistics
+# a) Find the mean, median and sd of reaction_ms for all students.
+# b) Find the mean and sd of reaction_ms for each music group (use tapply).
+# c) Make a boxplot of reaction_ms by music.
+
+
+# Task 3. t-test
+# Does music change reaction time? Run t.test and write your conclusion
+# in a comment. Include the p-value.
+
+
+# Task 4. One-way ANOVA
+# Does the amount of sleep change test scores?
+# a) Make the sleep_group column a factor with levels in this order:
+#    &quot;Under 6 hours&quot;, &quot;6 to 8 hours&quot;, &quot;Over 8 hours&quot;
+# b) Make a boxplot of test_score by sleep_group.
+# c) Fit the model with aov() and print summary().
+# d) Run TukeyHSD() and find the compact letters with multcompLetters4().
+# e) Make a bar plot of the group means with the letters on top.
+
+
+# Bonus. Make a histogram of test_score. Is the shape roughly symmetric?
+</code></pre></div>
+<details>
+<summary>Show solutions (try the tasks first)</summary>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code># EXERCISE SOLUTIONS: Music, sleep, and school performance
+
+library(readxl)
+library(multcompView)
+
+# Task 1
+music_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;ttest&quot;)
+sleep_data &lt;- read_excel(&quot;exercise_data.xlsx&quot;, sheet = &quot;anova&quot;)
+head(music_data)
+head(sleep_data)
+
+# Task 2
+mean(music_data$reaction_ms)
+median(music_data$reaction_ms)
+sd(music_data$reaction_ms)
+
+music_data$music &lt;- factor(music_data$music, levels = c(&quot;Silence&quot;, &quot;Music&quot;))
+tapply(music_data$reaction_ms, music_data$music, mean)
+tapply(music_data$reaction_ms, music_data$music, sd)
+
+boxplot(reaction_ms ~ music, data = music_data,
+        xlab = &quot;Condition&quot;, ylab = &quot;Reaction time (ms)&quot;,
+        main = &quot;Reaction time by condition&quot;,
+        col = c(&quot;lightblue&quot;, &quot;orange&quot;))
+
+# Task 3
+music_test &lt;- t.test(reaction_ms ~ music, data = music_data)
+music_test
+# Students reacted more slowly with music than in silence (p is about 0.009,
+# which is below 0.05), so the difference is significant.
+
+# Task 4
+sleep_data$sleep_group &lt;- factor(sleep_data$sleep_group,
+                                 levels = c(&quot;Under 6 hours&quot;, &quot;6 to 8 hours&quot;, &quot;Over 8 hours&quot;))
+
+boxplot(test_score ~ sleep_group, data = sleep_data,
+        xlab = &quot;Sleep&quot;, ylab = &quot;Test score&quot;,
+        main = &quot;Test score by sleep group&quot;,
+        col = c(&quot;grey70&quot;, &quot;lightgreen&quot;, &quot;gold&quot;))
+
+sleep_model &lt;- aov(test_score ~ sleep_group, data = sleep_data)
+summary(sleep_model)
+
+sleep_tukey &lt;- TukeyHSD(sleep_model)
+sleep_tukey
+
+sleep_cld &lt;- multcompLetters4(sleep_model, sleep_tukey)$sleep_group$Letters
+sleep_cld
+
+sleep_means &lt;- tapply(sleep_data$test_score, sleep_data$sleep_group, mean)
+bp &lt;- barplot(sleep_means, ylim = c(0, 100),
+              xlab = &quot;Sleep&quot;, ylab = &quot;Mean test score&quot;,
+              col = &quot;lightgreen&quot;)
+text(bp, sleep_means + 4, labels = sleep_cld[names(sleep_means)], cex = 1.5)
+# Over 8 hours and 6 to 8 hours share the letter &quot;a&quot;, so they are not different.
+# Under 6 hours has a different letter, so it scored lower than both.
+
+# Bonus
+hist(sleep_data$test_score, main = &quot;Test scores&quot;, xlab = &quot;Score&quot;, col = &quot;lightblue&quot;)
+</code></pre></div>
+</details>
+
+<h2>Downloads</h2>
+<p class="downloads">
+<a href="data/example_data.xlsx" download>example_data.xlsx</a>
+<a href="data/exercise_data.xlsx" download>exercise_data.xlsx</a>
+<a href="scripts/workshop.R" download>workshop.R</a>
+<a href="scripts/exercise.R" download>exercise.R</a>
+<a href="scripts/exercise_solutions.R" download>exercise_solutions.R</a>
+</p>
+<p>CSV versions of the data are in the <a href="data/">data folder</a> in case an Excel file will not open. Use <code>read.csv("file.csv")</code> to read them.</p>
+
+<h2>Help and troubleshooting</h2>
+<ul>
+<li><b>could not find function</b>: you forgot to run <code>library(readxl)</code> or <code>library(multcompView)</code>. Run the Part 0 lines again.</li>
+<li><b>object not found</b>: you skipped a line. Go back and run the earlier lines in order.</li>
+<li><b>cannot open file</b>: the Excel file is not in your project, or the name is spelled differently. Run <code>list.files()</code> to check.</li>
+<li><b>Nothing happens after Ctrl + Enter</b>: look at the Console. If you see a plus sign, press Esc and try again.</li>
+<li>Typing mistakes are the most common problem. R is case sensitive, so <code>Mean</code> and <code>mean</code> are different.</li>
+</ul>
+
+<h2>Notes for instructors</h2>
+<ol>
+<li>Create a free Posit Cloud account, then choose New Project and New RStudio Project. Name it Stats Workshop.</li>
+<li>Upload <code>example_data.xlsx</code>, <code>exercise_data.xlsx</code>, <code>workshop.R</code> and <code>exercise.R</code> using the Upload button in the Files panel.</li>
+<li>Run Part 0 once in the project so the packages are stored in it. Then run the whole script as a test, and check that the letter a goes to the group with the highest mean.</li>
+<li>Open the project settings and set Access to All Posit Cloud Users. Copy the project address from the browser and give it to students.</li>
+<li>Students who open the link get a temporary copy. Ask them to click Save a Permanent Copy right away. Users have reported that temporary copies can count against the owner's hours.</li>
+<li>The free plan includes 25 project hours per month, and a standard project uses about one project hour for each hour it is open. One session fits well inside each student's own allowance.</li>
+<li>Have students create their accounts before the session, because sign-up takes time. Check that posit.cloud is not blocked on the school network and that your school allows student use of outside accounts.</li>
+</ol>
+
+<footer>Data files are simulated for teaching. Software: R and RStudio through Posit Cloud.</footer>
+</main>
+
+<script>
+(function () {
+  var host = location.hostname, parts = location.pathname.split("/").filter(Boolean);
+  if (/\.github\.io$/.test(host) && parts.length) {
+    var user = host.split(".")[0], repo = parts[0];
+    document.querySelectorAll("code").forEach(function (c) {
+      if (c.textContent.indexOf("USERNAME.github.io/REPO") > -1) {
+        c.textContent = c.textContent.replace("USERNAME.github.io/REPO", user + ".github.io/" + repo);
+      }
+    });
+  }
+  document.querySelectorAll(".copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.parentNode.querySelector("code").textContent;
+      var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+    });
+  });
+  function fallback(text) {
+    var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t);
+    t.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(t);
+  }
+})();
+</script>
+</body>
+</html>
